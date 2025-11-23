@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Muhaib's Budget">
+    <link rel="apple-touch-icon" href="/mnt/data/08F8DA44-F5F6-483C-9679-1D8EDAC171B4.jpeg">
+    <title>Muhaib's Budgeting App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1e40af;
+        --success: #10b981;
+        --danger: #ef4444;
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #1e293b;
+        --text-light: #64748b;
+        --border: #e2e8f0;
+        --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 320px;
+    }
+
+    .header {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: 20px 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .month-selector-btn {
+        background: rgba(255,255,255,0.2);
+        border: 2px solid rgba(255,255,255,0.4);
+        border-radius: 12px;
+        padding: 12px 20px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .month-selector-btn:active {
+        transform: scale(0.98);
+    }
+
+    .month-dropdown {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .month-dropdown.show {
+        display: flex;
+    }
+
+    .month-list {
+        background: white;
+        border-radius: 16px;
+        max-width: 400px;
+        width: 100%;
+        max-height: 70vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 20px;
+    }
+
+    .month-list h3 {
+        margin-bottom: 16px;
+        color: var(--text);
+    }
+
+    .month-option {
+        padding: 16px;
+        background: var(--bg);
+        border-radius: 8px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .month-option:active {
+        transform: scale(0.98);
+    }
+
+    .month-option.active {
+        background: #fbbf24;
+        color: white;
+        font-weight: 700;
+    }
+
+    .income-display {
+        font-size: 14px;
+        opacity: 0.95;
+    }
+
+    .income-display strong {
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 16px;
+    }
+
+    .card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+        font-size: 18px;
+        margin-bottom: 16px;
+        color: var(--text);
+    }
+
+    /* SPENDING INPUT SECTION */
+    .spending-input-section {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow);
+    }
+
+    .amount-input-box {
+        width: 100%;
+        padding: 20px;
+        font-size: 32px;
+        font-weight: 700;
+        text-align: center;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 16px;
+        background: var(--bg);
+    }
+
+    .amount-input-box:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+
+    .category-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .category-chip {
+        padding: 10px 16px;
+        border: 2px solid var(--border);
+        border-radius: 20px;
+        background: white;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.2s;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .category-chip:active {
+        transform: scale(0.95);
+    }
+
+    .category-chip.selected {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 14px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        touch-action: manipulation;
+    }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-success {
+        background: var(--success);
+        color: white;
+    }
+
+    .btn-split {
+        background: #f59e0b;
+        color: white;
+    }
+
+    /* OVERVIEW SECTION */
+    .overview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .stat-box {
+        background: var(--bg);
+        padding: 16px;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .stat-box.highlight {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        color: white;
+    }
+
+    .stat-box.danger {
+        background: var(--danger);
+        color: white;
+    }
+
+    .stat-label {
+        font-size: 11px;
+        opacity: 0.8;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .progress-bar {
+        background: var(--border);
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-top: 16px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--success) 0%, var(--primary) 100%);
+        transition: width 0.3s ease;
+    }
+
+    .progress-fill.over {
+        background: var(--danger);
+    }
+
+    /* CATEGORY ROWS */
+    .budget-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px;
+        background: var(--bg);
+        border-radius: 8px;
+        margin-bottom: 12px;
+        border-left: 4px solid var(--success);
+    }
+
+    .budget-row.over-budget {
+        border-left-color: var(--danger);
+        background: #fef2f2;
+    }
+
+    .budget-info h3 {
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .budget-amounts {
+        font-size: 13px;
+        color: var(--text-light);
+    }
+
+    .budget-remaining {
+        text-align: right;
+        font-weight: 600;
+    }
+
+    .budget-remaining.positive {
+        color: var(--success);
+    }
+
+    .budget-remaining.negative {
+        color: var(--danger);
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    .btn-block {
+        width: 100%;
+    }
+
+    .btn-danger {
+        background: var(--danger);
+        color: white;
+    }
+
+    .mb-2 { margin-bottom: 16px; }
+
+    @media (max-width: 480px) {
+        .stat-value {
+            font-size: 18px;
+        }
+        .amount-input-box {
+            font-size: 28px;
+        }
+    }
+</style>
+
+
+</head>
+<body>
+    <div class="header">
+        <h1>💰 Muhaib's Budget</h1>
+        <div class="month-selector-btn" onclick="openMonthDropdown()">
+            <span id="currentMonthDisplay">November 2025</span>
+            <span>▼</span>
+        </div>
+        <div class="income-display">
+            Monthly Income: <strong>₹<span id="incomeDisplay">19500</span></strong>
+        </div>
+    </div>
+
+
+<!-- Month Dropdown -->
+<div class="month-dropdown" id="monthDropdown" onclick="closeMonthDropdown(event)">
+    <div class="month-list" onclick="event.stopPropagation()">
+        <h3>Select Month</h3>
+        <div id="monthOptions"></div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- SPENDING INPUT SECTION -->
+    <div class="spending-input-section">
+        <h2>💸 Add Spending</h2>
+        <input 
+            type="text" 
+            id="spendingAmount" 
+            class="amount-input-box" 
+            placeholder="" 
+            inputmode="text"
+        >
+        
+        <div class="category-chips" id="categoryChips"></div>
+        
+        <div class="action-buttons">
+            <button class="btn btn-split" onclick="splitEqually()">Split Equally</button>
+            <button class="btn btn-success" onclick="addSpending()">Add Spending</button>
+        </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="card">
+        <h2>📊 Summary</h2>
+        <div class="overview-grid">
+            <div class="stat-box highlight">
+                <div class="stat-label">Income</div>
+                <div class="stat-value">₹<span id="totalIncome">19500</span></div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Spent</div>
+                <div class="stat-value">₹<span id="totalSpent">0</span></div>
+            </div>
+            <div class="stat-box" id="remainingBox">
+                <div class="stat-label">Remaining</div>
+                <div class="stat-value">₹<span id="totalRemaining">19500</span></div>
+            </div>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- LEFTOVER MONEY VISUALIZATION -->
+    <div class="card">
+        <h2>💵 Money Left in Account</h2>
+        <div style="text-align: center; margin: 20px 0;">
+            <div style="font-size: 48px; font-weight: 700; color: var(--success);" id="leftoverAmount">₹19500</div>
+            <div style="font-size: 14px; color: var(--text-light); margin-top: 8px;">Available after all spending</div>
+        </div>
+        <div style="position: relative; height: 200px; background: var(--bg); border-radius: 8px; padding: 20px;">
+            <svg width="100%" height="100%" id="leftoverGraph"></svg>
+        </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="card">
+        <h2>📁 Categories</h2>
+        <div id="categoriesList"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="card">
+        <h2>⚙ Settings</h2>
+        <div class="form-group">
+            <label for="incomeInput">Monthly Income (₹)</label>
+            <input type="number" id="incomeInput" class="form-control" value="19500">
+        </div>
+        <button class="btn btn-primary btn-block mb-2" onclick="updateIncome()">Update Income</button>
+        <button class="btn btn-danger btn-block" onclick="resetData()">Reset All Data</button>
+    </div>
+</div>
+
+<!-- Comparison Footer -->
+<div class="comparison-box" id="comparisonBox">
+    <div class="comparison-content">
+        <div class="remaining-summary" id="remainingSummary">
+            <div class="remaining-label">After all spending</div>
+            <div class="remaining-amount" id="remainingDisplayBottom">₹0</div>
+            <div class="remaining-label">still in your account</div>
+        </div>
+        
+        <div class="chart-title">Last 3 Months Comparison</div>
+        <div class="bar-chart" id="barChart"></div>
+    </div>
+</div>
+
+<script>
+    const DEFAULT_CATEGORIES = [
+        { id: 'fd', name: 'FD Savings', planned: 6000, spent: 0, bonus: 0 },
+        { id: 'emergency', name: 'Emergency', planned: 3000, spent: 0, bonus: 0 },
+        { id: 'rent', name: 'Rent', planned: 3500, spent: 0, bonus: 0 },
+        { id: 'food', name: 'Food', planned: 500, spent: 0, bonus: 0 },
+        { id: 'travel', name: 'Travel', planned: 1600, spent: 0, bonus: 0 },
+        { id: 'cigarettes', name: 'Cigarettes', planned: 1200, spent: 0, bonus: 0 },
+        { id: 'internet', name: 'Internet', planned: 350, spent: 0, bonus: 0 },
+        { id: 'toiletries', name: 'Toiletries', planned: 1000, spent: 0, bonus: 0 },
+        { id: 'loan', name: 'Loan', planned: 980, spent: 0, bonus: 0 },
+        { id: 'goingout', name: 'Going Out', planned: 1200, spent: 0, bonus: 0 },
+        { id: 'shopping', name: 'Shopping', planned: 2000, spent: 0, bonus: 0 }
+    ];
+
+    let appData = {
+        income: 19500,
+        categories: [...DEFAULT_CATEGORIES]
+    };
+
+    let selectedCategories = [];
+    let currentMonth = new Date().toISOString().slice(0, 7); // Format: "2025-11"
+
+    const MONTHS = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    function saveData() {
+        localStorage.setItem(`muhaibBudget_${currentMonth}`, JSON.stringify(appData));
+    }
+
+    function loadData() {
+        const stored = localStorage.getItem(`muhaibBudget_${currentMonth}`);
+        if (stored) {
+            try {
+                const loaded = JSON.parse(stored);
+                appData = loaded;
+                // Ensure all categories have bonus property
+                appData.categories.forEach(cat => {
+                    if (cat.bonus === undefined) {
+                        cat.bonus = 0;
+                    }
+                    if (cat.spent === undefined) {
+                        cat.spent = 0;
+                    }
+                    if (cat.planned === undefined) {
+                        cat.planned = 0;
+                    }
+                });
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        } else {
+            // No data for this month, start fresh
+            appData = {
+                income: 19500,
+                categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES))
+            };
+        }
+    }
+
+    function renderCategoryChips() {
+        const container = document.getElementById('categoryChips');
+        container.innerHTML = '';
+
+        appData.categories.forEach(cat => {
+            const chip = document.createElement('div');
+            chip.className = 'category-chip';
+            chip.textContent = cat.name;
+            chip.onclick = () => toggleCategory(cat.id, chip);
+            container.appendChild(chip);
+        });
+    }
+
+    function renderMonthSelector() {
+        const container = document.getElementById('monthOptions');
+        container.innerHTML = '';
+
+        const today = new Date();
+        const currentYear = today.getFullYear();
+
+        // Generate months for last year, this year, and next year
+        for (let year = currentYear - 1; year <= currentYear + 1; year++) {
+            for (let month = 0; month < 12; month++) {
+                const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
+                const option = document.createElement('div');
+                option.className = 'month-option';
+                if (monthKey === currentMonth) {
+                    option.classList.add('active');
+                }
+                option.textContent = `${MONTHS[month]} ${year}`;
+                option.onclick = () => switchMonth(monthKey);
+                container.appendChild(option);
+            }
+        }
+
+        // Update display
+        const [year, month] = currentMonth.split('-');
+        const monthIndex = parseInt(month) - 1;
+        document.getElementById('currentMonthDisplay').textContent = `${MONTHS[monthIndex]} ${year}`;
+    }
+
+    function openMonthDropdown() {
+        document.getElementById('monthDropdown').classList.add('show');
+    }
+
+    function closeMonthDropdown(event) {
+        if (event.target.id === 'monthDropdown') {
+            document.getElementById('monthDropdown').classList.remove('show');
+        }
+    }
+
+    function switchMonth(monthKey) {
+        currentMonth = monthKey;
+        loadData();
+        renderMonthSelector();
+        renderCategoryChips();
+        updateUI();
+        closeMonthDropdown({ target: { id: 'monthDropdown' } });
+        updateComparison();
+    }
+
+    function updateComparison() {
+        const currentSpent = appData.categories.reduce((sum, cat) => sum + (parseFloat(cat.spent) || 0), 0);
+        const currentRemaining = appData.income - currentSpent;
+        
+        // Update remaining display
+        const remainingDisplay = document.getElementById('remainingDisplayBottom');
+        const remainingSummary = document.getElementById('remainingSummary');
+        
+        remainingDisplay.textContent = `₹${currentRemaining.toFixed(0)}`;
+        
+        if (currentRemaining < 0) {
+            remainingSummary.classList.add('negative');
+            remainingDisplay.textContent = `-₹${Math.abs(currentRemaining).toFixed(0)}`;
+        } else {
+            remainingSummary.classList.remove('negative');
+        }
+        
+        // Get last 3 months data
+        const [year, month] = currentMonth.split('-');
+        const monthNum = parseInt(month);
+        const yearNum = parseInt(year);
+        
+        const months = [];
+        for (let i = 2; i >= 0; i--) {
+            let targetMonth = monthNum - i;
+            let targetYear = yearNum;
+            
+            while (targetMonth <= 0) {
+                targetMonth += 12;
+                targetYear -= 1;
+            }
+            
+            const monthKey = `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
+            const monthIndex = targetMonth - 1;
+            const monthName = MONTHS[monthIndex];
+            
+            // Get data for this month
+            const monthData = localStorage.getItem(`muhaibBudget_${monthKey}`);
+            let remaining = 0;
+            
+            if (monthData) {
+                try {
+                    const data = JSON.parse(monthData);
+                    const spent = data.categories.reduce((sum, cat) => sum + (parseFloat(cat.spent) || 0), 0);
+                    remaining = data.income - spent;
+                } catch (e) {
+                    remaining = 0;
+                }
+            } else if (monthKey === currentMonth) {
+                remaining = currentRemaining;
+            }
+            
+            months.push({
+                name: monthName,
+                remaining: remaining,
+                isCurrentMonth: monthKey === currentMonth
+            });
+        }
+        
+        // Render bar chart
+        renderBarChart(months);
+    }
+
+    function renderBarChart(months) {
+        const container = document.getElementById('barChart');
+        container.innerHTML = '';
+        
+        // Find max value for scaling
+        const maxValue = Math.max(...months.map(m => Math.abs(m.remaining)), 1000);
+        
+        months.forEach(monthData => {
+            const barContainer = document.createElement('div');
+            barContainer.className = 'bar-container';
+            
+            const height = Math.max((Math.abs(monthData.remaining) / maxValue) * 100, 15);
+            
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            if (monthData.remaining > 0) {
+                bar.classList.add('positive');
+            } else if (monthData.remaining < 0) {
+                bar.classList.add('negative');
+            }
+            bar.style.height = `${height}%`;
+            
+            const amount = document.createElement('div');
+            amount.className = 'bar-amount';
+            amount.textContent = `₹${Math.abs(monthData.remaining).toFixed(0)}`;
+            bar.appendChild(amount);
+            
+            const label = document.createElement('div');
+            label.className = 'bar-label';
+            label.textContent = monthData.name;
+            if (monthData.isCurrentMonth) {
+                label.style.color = 'var(--primary)';
+                label.style.fontWeight = '700';
+            }
+            
+            barContainer.appendChild(bar);
+            barContainer.appendChild(label);
+            container.appendChild(barContainer);
+        });
+    }
+
+    function toggleCategory(categoryId, chipElement) {
+        const index = selectedCategories.indexOf(categoryId);
+        if (index > -1) {
+            selectedCategories.splice(index, 1);
+            chipElement.classList.remove('selected');
+        } else {
+            selectedCategories.push(categoryId);
+            chipElement.classList.add('selected');
+        }
+    }
+
+    function addSpending() {
+        const input = document.getElementById('spendingAmount').value.trim();
+        
+        if (!input) {
+            alert('Please enter an amount!');
+            return;
+        }
+
+        if (selectedCategories.length === 0) {
+            alert('Please select at least one category!');
+            return;
+        }
+
+        // Check if it's a bonus (starts with +)
+        const isBonus = input.startsWith('+');
+        const amount = parseFloat(input.replace('+', ''));
+
+        if (!amount || amount <= 0) {
+            alert('Please enter a valid amount!');
+            return;
+        }
+
+        if (isBonus) {
+            // Add bonus to selected categories
+            selectedCategories.forEach(catId => {
+                const cat = appData.categories.find(c => c.id === catId);
+                if (cat) {
+                    cat.bonus += amount;
+                }
+            });
+            // Increase total income
+            appData.income += amount * selectedCategories.length;
+        } else {
+            // Regular spending - add to first selected category only
+            const cat = appData.categories.find(c => c.id === selectedCategories[0]);
+            if (cat) {
+                cat.spent += amount;
+            }
+        }
+
+        saveData();
+        clearInput();
+        updateUI();
+    }
+
+    function splitEqually() {
+        const amount = parseFloat(document.getElementById('spendingAmount').value);
+        
+        if (!amount || amount <= 0) {
+            alert('Please enter a valid amount!');
+            return;
+        }
+
+        if (selectedCategories.length === 0) {
+            alert('Please select at least one category to split!');
+            return;
+        }
+
+        // Split amount equally across selected categories
+        const splitAmount = amount / selectedCategories.length;
+        
+        selectedCategories.forEach(catId => {
+            const cat = appData.categories.find(c => c.id === catId);
+            if (cat) {
+                cat.spent += splitAmount;
+            }
+        });
+
+        saveData();
+        clearInput();
+        updateUI();
+    }
+
+    function clearInput() {
+        document.getElementById('spendingAmount').value = '';
+        selectedCategories = [];
+        document.querySelectorAll('.category-chip').forEach(chip => {
+            chip.classList.remove('selected');
+        });
+    }
+
+    function updateIncome() {
+        const newIncome = parseFloat(document.getElementById('incomeInput').value) || 19500;
+        appData.income = newIncome;
+        saveData();
+        updateUI();
+        alert('Income updated successfully!');
+    }
+
+    function resetData() {
+        if (confirm('Are you sure? This will reset all spending data!')) {
+            appData = {
+                income: 19500,
+                categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES))
+            };
+            saveData();
+            updateUI();
+            alert('All data reset!');
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('incomeDisplay').textContent = appData.income.toFixed(0);
+        document.getElementById('totalIncome').textContent = appData.income.toFixed(0);
+        document.getElementById('incomeInput').value = appData.income;
+
+        const totalSpent = appData.categories.reduce((sum, cat) => sum + cat.spent, 0);
+        const remaining = appData.income - totalSpent;
+
+        document.getElementById('totalSpent').textContent = totalSpent.toFixed(0);
+        document.getElementById('totalRemaining').textContent = remaining.toFixed(0);
+
+        const remainingBox = document.getElementById('remainingBox');
+        if (remaining < 0) {
+            remainingBox.classList.add('danger');
+        } else {
+            remainingBox.classList.remove('danger');
+        }
+
+        const progress = (totalSpent / appData.income) * 100;
+        const progressFill = document.getElementById('overallProgress');
+        progressFill.style.width = Math.min(progress, 100) + '%';
+        if (progress > 100) {
+            progressFill.classList.add('over');
+        } else {
+            progressFill.classList.remove('over');
+        }
+
+        // Update leftover display
+        document.getElementById('leftoverAmount').textContent = '₹' + remaining.toFixed(0);
+        document.getElementById('leftoverAmount').style.color = remaining >= 0 ? 'var(--success)' : 'var(--danger)';
+        
+        renderLeftoverGraph();
+        renderCategories();
+    }
+
+    function renderLeftoverGraph() {
+        const svg = document.getElementById('leftoverGraph');
+        const totalSpent = appData.categories.reduce((sum, cat) => sum + cat.spent, 0);
+        const leftover = appData.income - totalSpent;
+        
+        const income = appData.income;
+        const spentPercent = (totalSpent / income) * 100;
+        const leftoverPercent = Math.max(0, (leftover / income) * 100);
+        
+        svg.innerHTML = `
+            <!-- Income Bar (Background) -->
+            <rect x="10%" y="60" width="80%" height="60" fill="#e2e8f0" rx="8"/>
+            
+            <!-- Spent Bar (Red/Orange) -->
+            <rect x="10%" y="60" width="${Math.min(spentPercent * 0.8, 80)}%" height="60" fill="${spentPercent > 100 ? '#ef4444' : '#f59e0b'}" rx="8"/>
+            
+            <!-- Leftover Bar (Green) -->
+            ${leftover > 0 ? `<rect x="${10 + (spentPercent * 0.8)}%" y="60" width="${leftoverPercent * 0.8}%" height="60" fill="#10b981" rx="8"/>` : ''}
+            
+            <!-- Labels -->
+            <text x="50%" y="40" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">
+                Spent: ₹${totalSpent.toFixed(0)} | Left: ₹${leftover.toFixed(0)}
+            </text>
+            
+            <!-- Percentage Labels -->
+            <text x="50%" y="155" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="700">
+                ${leftover >= 0 ? `${leftoverPercent.toFixed(1)}% remaining` : `${Math.abs(leftoverPercent).toFixed(1)}% overspent!`}
+            </text>
+        `;
+    }
+
+    function renderCategories() {
+        const container = document.getElementById('categoriesList');
+        container.innerHTML = '';
+
+        appData.categories.forEach(cat => {
+            // Ensure values are numbers
+            const planned = parseFloat(cat.planned) || 0;
+            const spent = parseFloat(cat.spent) || 0;
+            const bonus = parseFloat(cat.bonus) || 0;
+            
+            const totalBudget = planned + bonus;
+            const remaining = totalBudget - spent;
+            const isOver = remaining < 0;
+
+            const row = document.createElement('div');
+            row.className = 'budget-row' + (isOver ? ' over-budget' : '');
+
+            // Build budget display
+            let budgetDisplay = `₹${planned.toFixed(0)}`;
+            if (bonus > 0) {
+                budgetDisplay = spent === 0 
+                    ? `₹${planned.toFixed(0)}<br><span style="color: var(--success); font-size: 12px;">(+₹${bonus.toFixed(0)})</span>`
+                    : `₹${totalBudget.toFixed(0)}`;
+            }
+
+            row.innerHTML = `
+                <div class="budget-info">
+                    <h3>${cat.name}</h3>
+                    <div class="budget-amounts">
+                        Budget: ${budgetDisplay} | Spent: ₹${spent.toFixed(0)}
+                    </div>
+                </div>
+                <div class="budget-remaining ${isOver ? 'negative' : 'positive'}">
+                    ${isOver ? 'Over' : 'Left'}
+                    <div style="font-size: 20px;">₹${Math.abs(remaining).toFixed(0)}</div>
+                </div>
+            `;
+
+            container.appendChild(row);
+        });
+    }
+
+    // Initialize
+    loadData();
+    renderMonthSelector();
+    renderCategoryChips();
+    updateUI();
+    updateComparison();
+</script>
+
+
+</body>
+</html>
