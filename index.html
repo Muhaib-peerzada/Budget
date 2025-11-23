@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Muhaib's Budget">
-    <link rel="apple-touch-icon" href="/mnt/data/08F8DA44-F5F6-483C-9679-1D8EDAC171B4.jpeg">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%232563eb' width='100' height='100'/><text y='70' x='50' text-anchor='middle' font-size='60'>💰</text></svg>">
     <title>Muhaib's Budgeting App</title>
     <style>
         * {
@@ -36,7 +36,7 @@
         color: var(--text);
         line-height: 1.6;
         -webkit-font-smoothing: antialiased;
-        padding-bottom: 320px;
+        padding-bottom: 80px;
     }
 
     .header {
@@ -155,7 +155,6 @@
         color: var(--text);
     }
 
-    /* SPENDING INPUT SECTION */
     .spending-input-section {
         background: var(--card);
         border-radius: 12px;
@@ -246,7 +245,6 @@
         color: white;
     }
 
-    /* OVERVIEW SECTION */
     .overview-grid {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -302,7 +300,6 @@
         background: var(--danger);
     }
 
-    /* CATEGORY ROWS */
     .budget-row {
         display: flex;
         justify-content: space-between;
@@ -397,7 +394,6 @@
     </div>
 
 
-<!-- Month Dropdown -->
 <div class="month-dropdown" id="monthDropdown" onclick="closeMonthDropdown(event)">
     <div class="month-list" onclick="event.stopPropagation()">
         <h3>Select Month</h3>
@@ -406,7 +402,6 @@
 </div>
 
 <div class="container">
-    <!-- SPENDING INPUT SECTION -->
     <div class="spending-input-section">
         <h2>💸 Add Spending</h2>
         <input 
@@ -425,7 +420,6 @@
         </div>
     </div>
 
-    <!-- OVERVIEW -->
     <div class="card">
         <h2>📊 Summary</h2>
         <div class="overview-grid">
@@ -447,7 +441,6 @@
         </div>
     </div>
 
-    <!-- LEFTOVER MONEY VISUALIZATION -->
     <div class="card">
         <h2>💵 Money Left in Account</h2>
         <div style="text-align: center; margin: 20px 0;">
@@ -459,13 +452,11 @@
         </div>
     </div>
 
-    <!-- CATEGORIES -->
     <div class="card">
         <h2>📁 Categories</h2>
         <div id="categoriesList"></div>
     </div>
 
-    <!-- SETTINGS -->
     <div class="card">
         <h2>⚙ Settings</h2>
         <div class="form-group">
@@ -474,20 +465,6 @@
         </div>
         <button class="btn btn-primary btn-block mb-2" onclick="updateIncome()">Update Income</button>
         <button class="btn btn-danger btn-block" onclick="resetData()">Reset All Data</button>
-    </div>
-</div>
-
-<!-- Comparison Footer -->
-<div class="comparison-box" id="comparisonBox">
-    <div class="comparison-content">
-        <div class="remaining-summary" id="remainingSummary">
-            <div class="remaining-label">After all spending</div>
-            <div class="remaining-amount" id="remainingDisplayBottom">₹0</div>
-            <div class="remaining-label">still in your account</div>
-        </div>
-        
-        <div class="chart-title">Last 3 Months Comparison</div>
-        <div class="bar-chart" id="barChart"></div>
     </div>
 </div>
 
@@ -512,7 +489,7 @@
     };
 
     let selectedCategories = [];
-    let currentMonth = new Date().toISOString().slice(0, 7); // Format: "2025-11"
+    let currentMonth = new Date().toISOString().slice(0, 7);
 
     const MONTHS = [
         'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -520,7 +497,13 @@
     ];
 
     function saveData() {
-        localStorage.setItem(`muhaibBudget_${currentMonth}`, JSON.stringify(appData));
+        try {
+            localStorage.setItem(`muhaibBudget_${currentMonth}`, JSON.stringify(appData));
+            localStorage.setItem('muhaibBudget_lastSaved', new Date().toISOString());
+        } catch (e) {
+            console.error('Error saving data:', e);
+            alert('Warning: Unable to save data. Your changes may not persist.');
+        }
     }
 
     function loadData() {
@@ -529,23 +512,15 @@
             try {
                 const loaded = JSON.parse(stored);
                 appData = loaded;
-                // Ensure all categories have bonus property
                 appData.categories.forEach(cat => {
-                    if (cat.bonus === undefined) {
-                        cat.bonus = 0;
-                    }
-                    if (cat.spent === undefined) {
-                        cat.spent = 0;
-                    }
-                    if (cat.planned === undefined) {
-                        cat.planned = 0;
-                    }
+                    if (cat.bonus === undefined) cat.bonus = 0;
+                    if (cat.spent === undefined) cat.spent = 0;
+                    if (cat.planned === undefined) cat.planned = 0;
                 });
             } catch (e) {
                 console.error('Error loading data:', e);
             }
         } else {
-            // No data for this month, start fresh
             appData = {
                 income: 19500,
                 categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES))
@@ -573,7 +548,6 @@
         const today = new Date();
         const currentYear = today.getFullYear();
 
-        // Generate months for last year, this year, and next year
         for (let year = currentYear - 1; year <= currentYear + 1; year++) {
             for (let month = 0; month < 12; month++) {
                 const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
@@ -588,7 +562,6 @@
             }
         }
 
-        // Update display
         const [year, month] = currentMonth.split('-');
         const monthIndex = parseInt(month) - 1;
         document.getElementById('currentMonthDisplay').textContent = `${MONTHS[monthIndex]} ${year}`;
@@ -611,111 +584,6 @@
         renderCategoryChips();
         updateUI();
         closeMonthDropdown({ target: { id: 'monthDropdown' } });
-        updateComparison();
-    }
-
-    function updateComparison() {
-        const currentSpent = appData.categories.reduce((sum, cat) => sum + (parseFloat(cat.spent) || 0), 0);
-        const currentRemaining = appData.income - currentSpent;
-        
-        // Update remaining display
-        const remainingDisplay = document.getElementById('remainingDisplayBottom');
-        const remainingSummary = document.getElementById('remainingSummary');
-        
-        remainingDisplay.textContent = `₹${currentRemaining.toFixed(0)}`;
-        
-        if (currentRemaining < 0) {
-            remainingSummary.classList.add('negative');
-            remainingDisplay.textContent = `-₹${Math.abs(currentRemaining).toFixed(0)}`;
-        } else {
-            remainingSummary.classList.remove('negative');
-        }
-        
-        // Get last 3 months data
-        const [year, month] = currentMonth.split('-');
-        const monthNum = parseInt(month);
-        const yearNum = parseInt(year);
-        
-        const months = [];
-        for (let i = 2; i >= 0; i--) {
-            let targetMonth = monthNum - i;
-            let targetYear = yearNum;
-            
-            while (targetMonth <= 0) {
-                targetMonth += 12;
-                targetYear -= 1;
-            }
-            
-            const monthKey = `${targetYear}-${String(targetMonth).padStart(2, '0')}`;
-            const monthIndex = targetMonth - 1;
-            const monthName = MONTHS[monthIndex];
-            
-            // Get data for this month
-            const monthData = localStorage.getItem(`muhaibBudget_${monthKey}`);
-            let remaining = 0;
-            
-            if (monthData) {
-                try {
-                    const data = JSON.parse(monthData);
-                    const spent = data.categories.reduce((sum, cat) => sum + (parseFloat(cat.spent) || 0), 0);
-                    remaining = data.income - spent;
-                } catch (e) {
-                    remaining = 0;
-                }
-            } else if (monthKey === currentMonth) {
-                remaining = currentRemaining;
-            }
-            
-            months.push({
-                name: monthName,
-                remaining: remaining,
-                isCurrentMonth: monthKey === currentMonth
-            });
-        }
-        
-        // Render bar chart
-        renderBarChart(months);
-    }
-
-    function renderBarChart(months) {
-        const container = document.getElementById('barChart');
-        container.innerHTML = '';
-        
-        // Find max value for scaling
-        const maxValue = Math.max(...months.map(m => Math.abs(m.remaining)), 1000);
-        
-        months.forEach(monthData => {
-            const barContainer = document.createElement('div');
-            barContainer.className = 'bar-container';
-            
-            const height = Math.max((Math.abs(monthData.remaining) / maxValue) * 100, 15);
-            
-            const bar = document.createElement('div');
-            bar.className = 'bar';
-            if (monthData.remaining > 0) {
-                bar.classList.add('positive');
-            } else if (monthData.remaining < 0) {
-                bar.classList.add('negative');
-            }
-            bar.style.height = `${height}%`;
-            
-            const amount = document.createElement('div');
-            amount.className = 'bar-amount';
-            amount.textContent = `₹${Math.abs(monthData.remaining).toFixed(0)}`;
-            bar.appendChild(amount);
-            
-            const label = document.createElement('div');
-            label.className = 'bar-label';
-            label.textContent = monthData.name;
-            if (monthData.isCurrentMonth) {
-                label.style.color = 'var(--primary)';
-                label.style.fontWeight = '700';
-            }
-            
-            barContainer.appendChild(bar);
-            barContainer.appendChild(label);
-            container.appendChild(barContainer);
-        });
     }
 
     function toggleCategory(categoryId, chipElement) {
@@ -742,7 +610,6 @@
             return;
         }
 
-        // Check if it's a bonus (starts with +)
         const isBonus = input.startsWith('+');
         const amount = parseFloat(input.replace('+', ''));
 
@@ -752,17 +619,14 @@
         }
 
         if (isBonus) {
-            // Add bonus to selected categories
             selectedCategories.forEach(catId => {
                 const cat = appData.categories.find(c => c.id === catId);
                 if (cat) {
                     cat.bonus += amount;
                 }
             });
-            // Increase total income
             appData.income += amount * selectedCategories.length;
         } else {
-            // Regular spending - add to first selected category only
             const cat = appData.categories.find(c => c.id === selectedCategories[0]);
             if (cat) {
                 cat.spent += amount;
@@ -787,7 +651,6 @@
             return;
         }
 
-        // Split amount equally across selected categories
         const splitAmount = amount / selectedCategories.length;
         
         selectedCategories.forEach(catId => {
@@ -857,7 +720,6 @@
             progressFill.classList.remove('over');
         }
 
-        // Update leftover display
         document.getElementById('leftoverAmount').textContent = '₹' + remaining.toFixed(0);
         document.getElementById('leftoverAmount').style.color = remaining >= 0 ? 'var(--success)' : 'var(--danger)';
         
@@ -875,21 +737,12 @@
         const leftoverPercent = Math.max(0, (leftover / income) * 100);
         
         svg.innerHTML = `
-            <!-- Income Bar (Background) -->
             <rect x="10%" y="60" width="80%" height="60" fill="#e2e8f0" rx="8"/>
-            
-            <!-- Spent Bar (Red/Orange) -->
             <rect x="10%" y="60" width="${Math.min(spentPercent * 0.8, 80)}%" height="60" fill="${spentPercent > 100 ? '#ef4444' : '#f59e0b'}" rx="8"/>
-            
-            <!-- Leftover Bar (Green) -->
             ${leftover > 0 ? `<rect x="${10 + (spentPercent * 0.8)}%" y="60" width="${leftoverPercent * 0.8}%" height="60" fill="#10b981" rx="8"/>` : ''}
-            
-            <!-- Labels -->
             <text x="50%" y="40" text-anchor="middle" fill="#64748b" font-size="12" font-weight="600">
                 Spent: ₹${totalSpent.toFixed(0)} | Left: ₹${leftover.toFixed(0)}
             </text>
-            
-            <!-- Percentage Labels -->
             <text x="50%" y="155" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="700">
                 ${leftover >= 0 ? `${leftoverPercent.toFixed(1)}% remaining` : `${Math.abs(leftoverPercent).toFixed(1)}% overspent!`}
             </text>
@@ -901,7 +754,6 @@
         container.innerHTML = '';
 
         appData.categories.forEach(cat => {
-            // Ensure values are numbers
             const planned = parseFloat(cat.planned) || 0;
             const spent = parseFloat(cat.spent) || 0;
             const bonus = parseFloat(cat.bonus) || 0;
@@ -913,7 +765,6 @@
             const row = document.createElement('div');
             row.className = 'budget-row' + (isOver ? ' over-budget' : '');
 
-            // Build budget display
             let budgetDisplay = `₹${planned.toFixed(0)}`;
             if (bonus > 0) {
                 budgetDisplay = spent === 0 
@@ -938,12 +789,10 @@
         });
     }
 
-    // Initialize
     loadData();
     renderMonthSelector();
     renderCategoryChips();
     updateUI();
-    updateComparison();
 </script>
 
 
